@@ -6,3 +6,4 @@ from .c_factory import ExceptionalTypeCFactory
 from .cb_factory import ExceptionalTypeCBFactory
 from .nb_factory import ExceptionalTypeNBFactory
 from .bb_factory import OrdinaryTypeBBFactory
+from .nn_factory import OrdinaryTypeNNFactory

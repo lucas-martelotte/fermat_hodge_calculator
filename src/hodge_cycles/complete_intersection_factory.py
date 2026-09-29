@@ -21,14 +21,17 @@ class CompleteIntersection(AlgebraicPrimePrimitiveHodgeCycle):
         ambient_variety: EvenDimensionalDiagonalVariety,
         fs: list[MPolynomial_element],
         gs: list[MPolynomial_element],
+        check_decomposition: bool = True,
     ):
         """
         Assumes without checking that the input equations
         define a complete intersection.
         """
         super().__init__(ambient_variety, fs)
+        self.check_decomposition = check_decomposition
         F = self.ambient_variety.defining_polynomial
-        assert sum(f * g for f, g in zip(fs, gs)) == F
+        if self.check_decomposition:
+            assert sum(f * g for f, g in zip(fs, gs)) == F
         self.fs, self.gs = fs, gs
 
     def pairing(
@@ -68,20 +71,25 @@ class CompleteIntersectionFactory(HodgeCycleFactory):
         variety: EvenDimensionalDiagonalVariety,
         fs: list[MPolynomial_element],
         gs: list[MPolynomial_element],
-        zeta_exps_congruence_check: tuple[int, ...] | None = None
+        zeta_exps_congruence_check: tuple[int, ...] | None = None,
+        check_decomposition: bool = True,
     ):
         super().__init__(variety)
         self.fs, self.gs = fs, gs
-        # For ex., if zeta_exps_congruence_check = [2, 12], will only 
+        self.check_decomposition = check_decomposition
+        # For ex., if zeta_exps_congruence_check = [2, 12], will only
         # consider a system of exponents such that no two tuples (e1, e2)
         # and (d1, d2) satisfy e1 == d1 (mod 2) and e2 == d2 (mod 12)
         nvars, d = len(variety.polynomial_variables), variety.degree
-        self.zeta_exps_congruence_check = zeta_exps_congruence_check or tuple([d]*nvars)
-        assert len(fs) == len(gs)
-        assert (
-            sum(fi * gi for fi, gi in zip(fs, gs))
-            == variety.defining_polynomial
+        self.zeta_exps_congruence_check = zeta_exps_congruence_check or tuple(
+            [d] * nvars
         )
+        assert len(fs) == len(gs)
+        if self.check_decomposition:
+            assert (
+                sum(fi * gi for fi, gi in zip(fs, gs))
+                == variety.defining_polynomial
+            )
 
     def get_hodge_cycles(
         self,
@@ -101,7 +109,10 @@ class CompleteIntersectionFactory(HodgeCycleFactory):
         zeta_exps: list[tuple[int, ...]] = []
         congrence_classes_added = set()
         for zeta_exp in zeta_exps_unfiltered:
-            zeta_class = tuple(ei%ui for ei, ui in zip(zeta_exp, self.zeta_exps_congruence_check))
+            zeta_class = tuple(
+                ei % ui
+                for ei, ui in zip(zeta_exp, self.zeta_exps_congruence_check)
+            )
             if zeta_class in congrence_classes_added:
                 continue
             congrence_classes_added.add(zeta_class)
@@ -123,7 +134,9 @@ class CompleteIntersectionFactory(HodgeCycleFactory):
                 continue  # check if cycle was already included
             id_to_equations[str(cycle_id)] = (cycle_fs, cycle_gs)
         return {
-            key: CompleteIntersection(X, val[0], val[1])
+            key: CompleteIntersection(
+                X, val[0], val[1], self.check_decomposition
+            )
             for key, val in id_to_equations.items()
         }
 

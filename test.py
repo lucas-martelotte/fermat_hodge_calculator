@@ -19,9 +19,12 @@ import json
 from src.utils.sage_imports import RR, zero_matrix
 from src.utils.auxiliary import get_pairings, sage_matrix_map
 from src.hodge_cycles.hodge_cycle_factories import (
+    OrdinaryTwistedAokiShiodaType2BFactory,
     AokiShiodaType1Factory,
     AokiShiodaType3Factory,
     AokiShiodaType2BFactory,
+    OrdinaryTypeNNN2Factory,
+    OrdinaryTypeNNN1Factory,
 )
 from src.hodge_calculator.artinian_gorestein_calculator import (
     ArtinianGoresteinCalculator,
@@ -29,12 +32,13 @@ from src.hodge_calculator.artinian_gorestein_calculator import (
 from src.formal_algebra.formal_ideal_dissector import FormalIdealDissector
 from itertools import product as iterprod
 from src.utils.auxiliary import signed_tuples
+from src.utils.sage_imports import prod
 
 start_time = perf_counter()
 
 hodge_calculator_factory = HodgeCalculatorFactory()
 
-degrees_to_check = [8]  # [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+degrees_to_check = [10]  # [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
 
 # degree 2 surface
 if 2 in degrees_to_check:
@@ -203,12 +207,65 @@ if 8 in degrees_to_check:
     as2b_coords = Matrix(ZZ, as2b_data["coordinates"])
     print(f"Total rank of aoki-shioda of type 2B: {as2b_rank}")
 
-    # nn_data = calculator.get_hodge_cycle_factory_data("nn")
-    # nn_rank = nn_data["rank"]
-    # nn_coords = Matrix(ZZ, nn_data["coordinates"])
-    # print(f"Total rank of ordinary cycles of type NN: {nn_rank}")
+    # root4of2 = K_formal.from_str("root4of2")
+    # zeta8 = K_formal.from_str("zeta16") ** 2
+    # factory = OrdinaryTypeNNN2Factory(X, [0, 1, 2, 3], zeta8)
+    # calculator.compute_periods_from_hodge_cycle_factory(factory, "nnn2")
 
-    blocked = block_matrix([[line_coords, as1_coords, as2b_coords]])
+    nnn1_data = calculator.get_hodge_cycle_factory_data("nnn1")
+    nnn1_rank = nnn1_data["rank"]
+    nnn1_coords = Matrix(ZZ, nnn1_data["coordinates"])
+    print(f"Total rank of ordinary cycles of type NNN1: {nnn1_rank}")
+
+    nnn2_data = calculator.get_hodge_cycle_factory_data("nnn2")
+    nnn2_rank = nnn2_data["rank"]
+    nnn2_coords = Matrix(ZZ, nnn2_data["coordinates"])
+    print(f"Total rank of ordinary cycles of type NNN2: {nnn2_rank}")
+
+    nn_data = calculator.get_hodge_cycle_factory_data("nn")
+    nn_rank = nn_data["rank"]
+    nn_coords = Matrix(ZZ, nn_data["coordinates"])
+    print(f"Total rank of ordinary cycles of type NN: {nn_rank}")
+
+    twisted_as2b_data = calculator.get_hodge_cycle_factory_data(
+        "twisted_as2b"
+    )
+    twisted_as2b_rank = twisted_as2b_data["rank"]
+    twisted_as2b_coords = Matrix(ZZ, twisted_as2b_data["coordinates"])
+    print(
+        f"Total rank of ordinary cycles of type Twisted Aoki Shioda of type 2B: {twisted_as2b_rank}"
+    )
+
+    hh_1_3_data = calculator.get_hodge_cycle_factory_data("hh_1_3")
+    hh_1_3_rank = hh_1_3_data["rank"]
+    hh_1_3_coords = Matrix(ZZ, hh_1_3_data["coordinates"])
+    print(f"Total rank of ordinary cycles of type HH_1_3: {hh_1_3_rank}")
+
+    hh_1_7_data = calculator.get_hodge_cycle_factory_data("hh_1_7")
+    hh_1_7_rank = hh_1_7_data["rank"]
+    hh_1_7_coords = Matrix(ZZ, hh_1_7_data["coordinates"])
+    print(f"Total rank of ordinary cycles of type HH_1_7: {hh_1_7_rank}")
+
+    twisted_hh_1_1_data = calculator.get_hodge_cycle_factory_data(
+        "twisted_hh_1_1"
+    )
+    twisted_hh_1_1_rank = twisted_hh_1_1_data["rank"]
+    twisted_hh_1_1_coords = Matrix(ZZ, twisted_hh_1_1_data["coordinates"])
+    print(
+        f"Total rank of ordinary cycles of type Twisted HH_1_1: {twisted_hh_1_1_rank}"
+    )
+
+    blocked = block_matrix(
+        [
+            [
+                line_coords,
+                as1_coords,
+                as2b_coords,
+                hh_1_3_coords,
+                twisted_hh_1_1_coords,
+            ]
+        ]
+    )
     blocked_rank = blocked.rank()
     print(f"Total rank of all found cycles: {blocked_rank}")
     diag, U, V = blocked.smith_form()
@@ -305,6 +362,7 @@ if 8 in degrees_to_check:
         diag[i, i] for i in range(min(diag.nrows(), diag.ncols()))
     ]
     print(diag_entries)
+    print(prod(diag_entries))
     print(
         f"Entries in the diagonal of scaled smith normal form: {set(diag_entries)}"
     )
@@ -321,15 +379,11 @@ if 9 in degrees_to_check:
     line_rank = line_data["rank"]
     line_coords = Matrix(ZZ, line_data["coordinates"])
     print(f"Total rank of lines: {line_rank}")
-    print(f"Lines need to be multiplied by 3 to have integer entries.")
 
     as3_data = calculator.get_hodge_cycle_factory_data("as3")
     as3_rank = as3_data["rank"]
     as3_coords = Matrix(ZZ, as3_data["coordinates"])
     print(f"Total rank of aoki-shioda of type 3: {as3_rank}")
-    print(
-        f"Aoki-shioda of type 3 needs to be multiplied by 3 to have integer entries."
-    )
 
     blocked = block_matrix([[line_coords, as3_coords]])
     blocked_rank = blocked.rank()
@@ -353,17 +407,13 @@ if 10 in degrees_to_check:
 
     line_data = calculator.get_hodge_cycle_factory_data("lines")
     line_rank = line_data["rank"]
-    line_coords = Matrix(ZZ, 2 * line_data["coordinates"])
+    line_coords = Matrix(ZZ, line_data["coordinates"])
     print(f"Total rank of lines: {line_rank}")
-    print(f"Lines need to be multiplied by 2 to have integer entries.")
 
     as1_data = calculator.get_hodge_cycle_factory_data("as1")
     as1_rank = as1_data["rank"]
-    as1_coords = Matrix(ZZ, 2 * as1_data["coordinates"])
+    as1_coords = Matrix(ZZ, as1_data["coordinates"])
     print(f"Total rank of aoki-shioda of type 1: {as1_rank}")
-    print(
-        f"Aoki-shioda of type 1 needs to be multiplied by 2 to have integer entries."
-    )
 
     blocked = block_matrix([[line_coords, as1_coords]])
     blocked_rank = blocked.rank()

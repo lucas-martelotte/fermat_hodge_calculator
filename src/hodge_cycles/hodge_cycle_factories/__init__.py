@@ -7,3 +7,8 @@ from .cb_factory import ExceptionalTypeCBFactory
 from .nb_factory import ExceptionalTypeNBFactory
 from .bb_factory import OrdinaryTypeBBFactory
 from .nn_factory import OrdinaryTypeNNFactory
+from .nnn2_factory import OrdinaryTypeNNN2Factory
+from .nnn1_factory import OrdinaryTypeNNN1Factory
+from .twisted_as2b_factory import OrdinaryTwistedAokiShiodaType2BFactory
+from .hh_factory import OrdinaryTypeHHFactory
+from .twisted_hh_factory import OrdinaryTypeTwistedHHFactory

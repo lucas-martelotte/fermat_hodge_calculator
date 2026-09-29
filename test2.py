@@ -5,7 +5,7 @@ from src.utils.sage_imports import Matrix, ZZ
 from time import perf_counter
 import json
 
-d = 10
+d = 12
 print(f"Computing for degree: {d}")
 
 hodge_calculator_factory = HodgeCalculatorFactory()

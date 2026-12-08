@@ -89,3 +89,4 @@ from sage.rings.polynomial.polynomial_quotient_ring_element import (
 from sage.rings.polynomial.polynomial_quotient_ring import (
     PolynomialQuotientRing_generic,
 )
+from sage.modules.free_module import FreeModule

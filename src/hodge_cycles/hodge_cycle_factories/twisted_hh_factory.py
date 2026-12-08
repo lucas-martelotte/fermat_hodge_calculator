@@ -54,5 +54,4 @@ class OrdinaryTypeTwistedHHFactory(CompleteIntersectionFactory):
         g2 = g2 - 4 * zeta8 ** (2 * a) * (x2**2 + x3**2) ** 2 * (
             x0 * x1 + zeta8**b * x2 * x3
         )
-        print(f1 * g1 + f2 * g2)
         super().__init__(variety, [f1, f2], [g1, g2])
